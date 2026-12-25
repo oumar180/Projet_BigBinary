@@ -1,109 +1,66 @@
-# Projet C – Manipulation de grands entiers binaires
+# BigBinary
 
-## 📘 Présentation
+A C library for arithmetic on big binary integers, without relying on the native number types. A number can have as many bits as memory allows.
 
-Ce projet a pour objectif d’implémenter une bibliothèque en langage **C** permettant de manipuler des **grands entiers binaires** (`BigBinary`) et de réaliser des opérations arithmétiques de base sans utiliser les types numériques standards (`int`, `long`, etc.).  
-Il s’agit d’un travail d’apprentissage portant sur la représentation des nombres binaires, la gestion de la mémoire et l’implémentation d’opérations arithmétiques bit à bit.
+Team project, written to learn how numbers are represented, how memory is managed and how arithmetic works bit by bit.
 
-Le projet repose sur trois fichiers principaux :
-- **`bigbinary.h`** : contient la définition de la structure `BigBinary` et les prototypes de toutes les fonctions.
-- **`bigbinary.c`** : contient l’implémentation des fonctions (création, affichage, addition, soustraction, etc.).
-- **`main.c`** : programme de test principal pour vérifier le bon fonctionnement de chaque opération.
+## Status
 
----
+| Phase | Content | State |
+|---|---|---|
+| 1 | creation from a string, display, comparison, addition, subtraction, multiplication | works |
+| 2 | modulo, greatest common divisor, modular exponentiation | written, **known bug in the modulo** |
+| 3 | simplified RSA encryption and decryption | written, depends on phase 2 |
 
-## 🧩 Structure du projet
+**Known bug:** `BigBinary_mod` compares numbers that still carry leading zeros, so the remainder is wrong. The greatest common divisor then never ends, and the demo program stops responding during phase 2.
 
-untitled2/
-├── CMakeLists.txt
-├── main.c
-├── bigbinary.c
-├── bigbinary.h
-└── README.md
+Subtraction expects the first number to be at least as large as the second.
 
-
-
----
-
-## ⚙️ Fonctionnalités réalisées
-
-### 🔹 Phase 1 – Manipulation de base
-- Création d’un `BigBinary` à partir d’une chaîne binaire (`"1011"` → 11 en décimal).
-- Affichage d’un nombre binaire (avec ou sans zéros de tête).
-- Addition binaire bit à bit (avec gestion de la retenue).
-- Soustraction binaire bit à bit (avec gestion de l’emprunt).
-
-✅ Ces fonctionnalités ont été testées dans `main.c` et fonctionnent correctement.
-
-**Exemple d’exécution :**
+```
 A = 1011
 B = 110
 A + B = 10001
 A - B = 0101
+A * B = 1000010
+```
 
+## Build and run
 
+From a terminal:
 
-### 🔹 Phase 2 – Fonctions arithmétiques avancées (en préparation)
-Les fonctions suivantes sont définies mais encore à optimiser :
-- `PGCD()` : calcul du plus grand commun diviseur (version naïve).
-- `Modulo()` : soustraction répétée pour obtenir le reste.
-- `expMod()` : exponentiation modulaire (version à corriger pour RSA).
+```bash
+gcc -std=c11 main.c bigbinary.c -o bigbinary
+./bigbinary
+```
 
-### 🔹 Phase 3 – Chiffrement RSA (à venir)
-- Implémentation du chiffrement et du déchiffrement RSA à l’aide de l’exponentiation modulaire rapide.
+In JetBrains CLion, open the folder, select the `untitled2` target and press Run.
 
----
+## Structure
 
-## 🏗️ Compilation et exécution
+| File | Role |
+|---|---|
+| `bigbinary.h` | the `BigBinary` structure and the function prototypes |
+| `bigbinary.c` | the implementation |
+| `main.c` | demo program for the three phases |
 
-### ▶️ Depuis CLion
-1. Ouvrir le projet dans **JetBrains CLion**.
-2. Vérifier que le fichier `CMakeLists.txt` contient :
-   ```cmake
-   add_executable(untitled1
-           main.c
-           bigbinary.c
-   )
-En haut à droite, sélectionner la cible untitled2 
-
-Appuyer sur Run ▶ pour exécuter le programme.
-
-💻 Depuis un terminal (hors CLion)
-bash
-Copier le code
-gcc main.c bigbinary.c -o projet
-./projet
-🧠 Détails techniques
-Structure principale :
-
-
+```c
 typedef struct {
-int *Tdigits; // Tableau de bits (0 ou 1)
-int Taille;   // Taille du tableau
-int Signe;    // +1, 0 ou -1
+    int *Tdigits; // array of bits (0 or 1), most significant first
+    int Taille;   // number of bits
+    int Signe;    // +1, 0 or -1
 } BigBinary;
-Les nombres binaires sont manipulés directement en mémoire sous forme de tableaux dynamiques.
+```
 
-Le signe du nombre est géré manuellement (Signe = +1 pour positif, -1 pour négatif, 0 pour nul).
+Bits are stored in dynamic arrays. `libereBigBinary` frees a number once it is no longer needed.
 
-Une fonction de libération (libereBigBinary) permet d’éviter toute fuite mémoire.
+Names and comments in the code are in French: *Taille* is the size, *Signe* the sign, *PGCD* the greatest common divisor.
 
-🚀 Améliorations prévues
-Optimiser le calcul du PGCD et du Modulo (algorithme d’Euclide rapide).
+## Next steps
 
-Ajouter une fonction de multiplication binaire.
+- fix the modulo, then check the greatest common divisor and RSA against known values;
+- replace the simplified RSA example with real key generation;
+- add automated tests.
 
-Corriger et valider l’implémentation de l’exponentiation modulaire (expMod).
+## Built with
 
-Intégrer un chiffrement RSA fonctionnel avec clés publiques et privées.
-
-Ajouter des tests unitaires automatiques (via CTest ou assertions).
-
-🧩 Environnement de développement
-IDE : JetBrains CLion 2025.2.1
-
-Compilateur : MinGW (gcc 13.x)
-
-Standard C : C11
-
-Système : Windows 11 (x64)
+C11, CMake, JetBrains CLion and MinGW on Windows 11.
